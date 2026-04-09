@@ -1,0 +1,10 @@
+runtime: python311
+entrypoint: uvicorn main:socket_app --host 0.0.0.0 --port $PORT
+
+env: standard
+
+instance_class: F2
+
+automatic_scaling:
+  min_instances: 1
+  max_instances: 3

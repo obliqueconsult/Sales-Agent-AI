@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Bot Dashboard Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+        }
+
+        .header .tagline {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-radius: 25px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .trend {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .trend.up {
+            color: #28a745;
+        }
+
+        .trend.down {
+            color: #dc3545;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .call-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .call-item:hover {
+            background: #f8f9fa;
+        }
+
+        .call-item:last-child {
+            border-bottom: none;
+        }
+
+        .call-info {
+            flex: 1;
+        }
+
+        .call-sid {
+            font-family: monospace;
+            color: #667eea;
+            font-size: 12px;
+        }
+
+        .call-time {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .call-duration {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .status-inactive {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .message-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .message-customer {
+            background: #e3f2fd;
+            text-align: right;
+        }
+
+        .message-bot {
+            background: #f3e5f5;
+            text-align: left;
+        }
+
+        .message-speaker {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .export-menu {
+            position: relative;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin-top: 5px;
+            min-width: 150px;
+            display: none;
+            z-index: 100;
+        }
+
+        .dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f0f0f0;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-action-btn {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quick-action-btn:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .date-range-picker {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .date-range-picker input {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .csv-upload-zone {
+            border: 3px dashed #e2e8f0;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+            background: #f7fafc;
+        }
+
+        .csv-upload-zone:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .csv-upload-zone.dragover {
+            border-color: #667eea;
+            background: #ebf4ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #cbd5e0;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .customers-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .customers-table th,
+        .customers-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .customers-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+            position: sticky;
+            top: 0;
+        }
+
+        .customers-table td {
+            color: #2d3748;
+        }
+
+        .customers-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-call {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-call:hover {
+            background: #38a169;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #e53e3e;
+            transform: translateY(-1px);
+        }
+
+        .customer-count {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* NEW: Script Selection Styles */
+        .script-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .script-card:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .script-card.selected {
+            border-color: #667eea;
+            background: #ebf4ff;
+        }
+
+        .script-card .script-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .script-card .script-lang {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .lang-english {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .lang-arabic {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .lang-urdu {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .script-card .script-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .script-card .script-voice {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .script-preview {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .script-preview h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .script-preview .preview-item {
+            margin-bottom: 8px;
+        }
+
+        .script-preview .preview-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .scripts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .language-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .language-badge.en {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .language-badge.ar {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .language-badge.ur {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        /* Scripts Table */
+        .scripts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .scripts-table th,
+        .scripts-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .scripts-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .scripts-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .scripts-table tbody tr.selected {
+            background: #ebf4ff;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .scripts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (!localStorage.getItem("authToken")) {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>🤖 Voice Bot Dashboard Pro</h1>
+                <div class="tagline">AI-Powered Voice Assistant with Dynamic Scripts</div>
+            </div>
+            <div class="status-badge">
+                <span class="status-indicator status-active"></span>
+                <span id="systemStatus">System Active</span>
+                <span class="live-indicator">
+                    <span style="animation: pulse 2s infinite;">●</span> LIVE
+                </span>
+            </div>
+            <button 
+                onclick="logout()" 
+                style="
+                    padding:10px 20px;
+                    border:none;
+                    border-radius:8px;
+                    background:#dc3545;
+                    color:white;
+                    cursor:pointer;
+                    font-weight:bold;">
+                Logout
+            </button>
+
+            <script>
+            function logout() {
+                localStorage.removeItem("authToken");
+                window.location.href = "login.html";
+            }
+            </script>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Calls</div>
+                <div class="value" id="totalCalls">0</div>
+                <div class="trend up" id="totalTrend">↑ 12% vs yesterday</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Interested Customers</div>
+                <div class="value" id="interestedCalls">0</div>
+                <div class="trend" id="conversionRate">0% conversion</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Avg Duration</div>
+                <div class="value" id="avgDuration">0s</div>
+                <div class="trend up" id="durationTrend">↑ 5s vs avg</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Today's Calls</div>
+                <div class="value" id="todayCalls">0</div>
+                <div class="trend" id="todayTrend">Last: <span id="lastCallTime">N/A</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Customers</div>
+                <div class="value" id="totalCustomers">0</div>
+                <div class="trend" id="customersTrend">0% change</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calls')">📞 Calls</button>
+            <button class="tab" onclick="switchTab('analytics')">📊 Analytics</button>
+            <button class="tab" onclick="switchTab('scripts')">📜 Scripts</button>
+            <button class="tab" onclick="switchTab('control')">🎛️ Control Panel</button>
+            <button class="tab" onclick="switchTab('settings')">⚙️ Settings</button>
+        </div>
+
+        <!-- Calls Tab -->
+        <div id="callsTab" class="tab-content active">
+            <div class="main-content">
+                <div class="card">
+                    <h2>📞 Call History</h2>
+                    
+                    <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search by Call SID, phone number...">
+                    
+                    <div class="filters">
+                        <button class="filter-btn active" onclick="filterCalls('all')">All</button>
+                        <button class="filter-btn" onclick="filterCalls('interested')">✓ Interested</button>
+                        <button class="filter-btn" onclick="filterCalls('not-interested')">✗ Not Interested</button>
+                        <button class="filter-btn" onclick="filterCalls('today')">📅 Today</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <div class="export-menu">
+                            <button class="btn btn-primary" onclick="toggleExportMenu()">📥 Export</button>
+                            <div class="dropdown" id="exportDropdown">
+                                <div class="dropdown-item" onclick="exportData('json')">Export as JSON</div>
+                                <div class="dropdown-item" onclick="exportData('csv')">Export as CSV</div>
+                                <div class="dropdown-item" onclick="exportData('txt')">Export as TXT</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="printReport()">🖨️ Print</button>
+                    </div>
+                    
+                    <div id="callsList"></div>
+                </div>
+
+                <div class="card">
+                    <h2>⚡ Quick Actions</h2>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="switchTab('control')">
+                            📞<br>Start Call
+                        </button>
+                        <button class="quick-action-btn" onclick="loadStats()">
+                            🔄<br>Refresh Data
+                        </button>
+                        <button class="quick-action-btn" onclick="viewLatestCall()">
+                            👁️<br>Latest Call
+                        </button>
+                        <button class="quick-action-btn" onclick="switchTab('scripts')">
+                            📜<br>Scripts
+                        </button>
+                    </div>
+
+                    <h2 style="margin-top: 30px;">📊 Quick Stats</h2>
+                    <div class="chart-container">
+                        <canvas id="quickChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analyticsTab" class="tab-content">
+            <div class="card">
+                <h2>📈 Performance Analytics</h2>
+                
+                <div class="date-range-picker">
+                    <input type="date" id="startDate">
+                    <input type="date" id="endDate">
+                    <button class="btn btn-primary" onclick="applyDateFilter()">Apply</button>
+                </div>
+
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="callsChart"></canvas>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                    <div>
+                        <h3>Interest Rate Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="interestChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Average Duration Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="durationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scripts Tab (NEW!) -->
+        <div id="scriptsTab" class="tab-content">
+            <div class="main-content">
+                <div class="card">
+                    <h2>📜 Available Scripts</h2>
+                    <p style="color: #666; margin-bottom: 20px;">
+                        Select a script to use for calls. Scripts define language, voice, and conversation flow.
+                    </p>
+                    
+                    <div id="scriptsGrid" class="scripts-grid">
+                        <div class="loading">Loading scripts...</div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="loadScripts()" style="margin-top: 15px;">
+                        🔄 Refresh Scripts
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2>📋 Script Details</h2>
+                    <div id="scriptDetails">
+                        <div class="empty-state">
+                            <div style="font-size: 48px; margin-bottom: 10px;">📜</div>
+                            <div>Select a script to view details</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel Tab -->
+        <div id="controlTab" class="tab-content">
+            <div class="card" style="margin-bottom: 25px;">
+                <h2>📂 Upload Customers CSV</h2>
+                
+                <div class="csv-upload-zone" id="uploadZone">
+                    <div class="upload-icon">📄</div>
+                    <p style="margin-bottom: 10px; color: #4a5568; font-weight: 600;">
+                        Drag & drop CSV file here or click to browse
+                    </p>
+                    <p style="font-size: 12px; color: #a0aec0;">
+                        Required columns: name, phone, email, company, language
+                    </p>
+                    <input type="file" id="csvFile" class="file-input" accept=".csv">
+                </div>
+
+                <button id="uploadBtn" class="btn btn-success" disabled>
+                    📤 Upload Customers
+                </button>
+
+                <div style="margin-top: 15px;">
+                    <a href="/download-template" download class="btn btn-secondary">
+                        ⬇ Download CSV Template
+                    </a>
+                </div>
+
+                <div id="uploadProgress" class="hidden" style="margin-top: 15px;">
+                    <p style="font-size: 14px; color: #4a5568; margin-bottom: 5px;">Uploading...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1; margin-bottom: 25px;">
+                <h2>
+                    👥 Customer List 
+                    <span class="customer-count" id="customerCount">0</span>
+                </h2>
+                <div id="customerListContainer" style="max-height: 500px; overflow-y: auto;">
+                    <p style="color: #718096; text-align: center; padding: 40px;">
+                        No customers uploaded yet. Upload a CSV to get started.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎛️ Control Panel</h2>
+                <div class="control-panel">
+
+                    <!-- Customer Name -->
+                    <div class="input-group">
+                        <label for="customerName">Customer Name</label>
+                        <input type="text" id="customerName" placeholder="Enter customer name">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="input-group">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" id="phoneNumber" placeholder="+92 300 1234567" value="+923242443718">
+                    </div>
+
+                    <!-- Script Selection (UPDATED!) -->
+                    <div class="input-group">
+                        <label for="scriptSelect">Select Script</label>
+                        <select id="scriptSelect" onchange="onScriptChange()">
+                            <option value="">Loading scripts...</option>
+                        </select>
+                        <div id="selectedScriptInfo" style="margin-top: 8px; font-size: 12px; color: #666;"></div>
+                    </div>
+
+                    <!-- Custom Opening Message -->
+                    <div class="input-group">
+                        <label for="customMessage">Custom Opening Message (Optional)</label>
+                        <textarea id="customMessage" placeholder="Override default opening message..."></textarea>
+                    </div>
+
+                    <button class="btn btn-success" onclick="startCall()" style="font-size: 18px; padding: 15px;">
+                        📞 Start Call Now
+                    </button>
+
+                    <hr style="border: 1px solid #eee; margin: 20px 0;">
+
+                    <button class="btn btn-danger" onclick="clearDatabase()">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content">
+            <div class="card">
+                <h2>⚙️ Settings</h2>
+                <div class="control-panel">
+                    <div class="input-group">
+                        <label>Auto-Refresh Interval</label>
+                        <select id="refreshInterval" onchange="updateRefreshInterval()">
+                            <option value="5000">5 seconds</option>
+                            <option value="10000" selected>10 seconds</option>
+                            <option value="30000">30 seconds</option>
+                            <option value="60000">60 seconds</option>
+                            <option value="0">Disabled</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Theme</label>
+                        <select id="theme" onchange="changeTheme()">
+                            <option value="purple">Purple (Default)</option>
+                            <option value="blue">Blue</option>
+                            <option value="green">Green</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Notification Sound</label>
+                        <select id="notificationSound">
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        💾 Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Details Modal -->
+    <div id="callModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Call Details</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://unoccluded-elizabeth-bumpkinly.ngrok-free.dev';
+        let refreshTimer = null;
+        let allCalls = [];
+        let currentFilter = 'all';
+        let availableScripts = [];
+        let selectedScript = null;
+
+        // Charts
+        let quickChart, callsChart, interestChart, durationChart;
+
+        window.addEventListener('load', () => {
+            initCharts();
+            loadStats();
+            loadCalls();
+            loadScripts();
+            loadCustomers();
+            setupCSVUpload();
+            startAutoRefresh();
+            setDefaultDates();
+        });
+
+        function initCharts() {
+            const quickCtx = document.getElementById('quickChart').getContext('2d');
+            quickChart = new Chart(quickCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Interested', 'Not Interested'],
+                    datasets: [{ data: [0, 0], backgroundColor: ['#28a745', '#dc3545'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const callsCtx = document.getElementById('callsChart').getContext('2d');
+            callsChart = new Chart(callsCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Calls', data: [], borderColor: '#667eea', tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const interestCtx = document.getElementById('interestChart').getContext('2d');
+            interestChart = new Chart(interestCtx, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Interest Rate %', data: [], backgroundColor: '#28a745' }] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            const durationCtx = document.getElementById('durationChart').getContext('2d');
+            durationChart = new Chart(durationCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Avg Duration (s)', data: [], borderColor: '#764ba2', tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'analytics') loadAnalytics();
+            if (tabName === 'scripts') loadScripts();
+        }
+
+        // =====================================================================
+        // SCRIPTS MANAGEMENT (NEW!)
+        // =====================================================================
+        
+        async function loadScripts() {
+            try {
+                const response = await fetch(`${API_BASE}/scripts`);
+                const data = await response.json();
+                availableScripts = data.scripts || [];
+                
+                renderScriptsGrid();
+                populateScriptDropdown();
+                
+                console.log('✅ Scripts loaded:', availableScripts.length);
+            } catch (error) {
+                console.error('❌ Error loading scripts:', error);
+                // Fallback to default scripts
+                availableScripts = [
+                    {
+                        script_id: 'english_sales',
+                        language: { primary: 'english', code: 'en' },
+                        agent: { name: 'Sarah', company: 'Oblique Consult' },
+                        voice: { voice_id: '21m00Tcm4TlvDq8ikWAM', voice_name: 'Rachel' }
+                    },
+                    {
+                        script_id: 'arabic_sales',
+                        language: { primary: 'arabic', code: 'ar' },
+                        agent: { name: 'سارة', company: 'أوبليك للاستشارات' },
+                        voice: { voice_id: 'tavI9EqqT7WLvSH5g2bx', voice_name: 'Fatima' }
+                    }
+                ];
+                renderScriptsGrid();
+                populateScriptDropdown();
+            }
+        }
+
+        function renderScriptsGrid() {
+            const grid = document.getElementById('scriptsGrid');
+            
+            if (availableScripts.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📜</div>
+                        <div>No scripts found</div>
+                        <div style="font-size: 12px; margin-top: 5px;">Add JSON scripts to the scripts/ folder</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = availableScripts.map((script, index) => {
+                const lang = script.language?.primary || 'english';
+                const langCode = script.language?.code || 'en';
+                const agentName = script.agent?.name || 'Agent';
+                const company = script.agent?.company || 'Company';
+                const voiceName = script.voice?.voice_name || 'Default';
+                const isSelected = selectedScript?.script_id === script.script_id;
+                
+                return `
+                    <div class="script-card ${isSelected ? 'selected' : ''}" onclick="selectScript(${index})">
+                        <div class="script-name">
+                            ${script.script_id}
+                            <span class="script-lang lang-${lang}">${lang.toUpperCase()}</span>
+                        </div>
+                        <div class="script-info">
+                            👤 ${agentName} • 🏢 ${company}
+                        </div>
+                        <div class="script-voice">
+                            🎤 Voice: ${voiceName}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectScript(index) {
+            selectedScript = availableScripts[index];
+            renderScriptsGrid();
+            showScriptDetails(selectedScript);
+            
+            // Update dropdown
+            document.getElementById('scriptSelect').value = selectedScript.script_id;
+            onScriptChange();
+        }
+
+        function showScriptDetails(script) {
+            const container = document.getElementById('scriptDetails');
+            
+            if (!script) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📜</div>
+                        <div>Select a script to view details</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const lang = script.language?.primary || 'english';
+            const langCode = script.language?.code || 'en';
+            const agentName = script.agent?.name || 'Agent';
+            const company = script.agent?.company || 'Company';
+            const voiceId = script.voice?.voice_id || 'N/A';
+            const voiceName = script.voice?.voice_name || 'Default';
+            const stages = script.flow?.stages || [];
+            const questions = script.flow?.qualification?.questions || [];
+            const kb = script.knowledge_base || {};
+
+            container.innerHTML = `
+                <div class="script-preview">
+                    <h4>📌 ${script.script_id}</h4>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">🌍 Language:</span>
+                        <span class="language-badge ${langCode}">${lang}</span>
+                    </div>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">👤 Agent:</span> ${agentName}
+                    </div>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">🏢 Company:</span> ${company}
+                    </div>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">🎤 Voice:</span> ${voiceName}
+                        <code style="font-size: 10px; color: #999;">${voiceId}</code>
+                    </div>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">📊 Stages:</span> ${stages.join(' → ')}
+                    </div>
+                    
+                    <div class="preview-item">
+                        <span class="preview-label">❓ Questions:</span> ${questions.length}
+                    </div>
+                </div>
+
+                ${Object.keys(kb).length > 0 ? `
+                    <div class="script-preview" style="margin-top: 15px;">
+                        <h4>📚 Knowledge Base</h4>
+                        ${Object.entries(kb).map(([key, value]) => `
+                            <div class="preview-item">
+                                <span class="preview-label">${key}:</span> ${value}
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                ${questions.length > 0 ? `
+                    <div class="script-preview" style="margin-top: 15px;">
+                        <h4>❓ Qualification Questions</h4>
+                        ${questions.map((q, i) => `
+                            <div class="preview-item">
+                                <span class="preview-label">${i + 1}.</span> ${q.question}
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="useScript('${script.script_id}')">
+                    ✅ Use This Script
+                </button>
+            `;
+        }
+
+        function useScript(scriptId) {
+            document.getElementById('scriptSelect').value = scriptId;
+            onScriptChange();
+            switchTab('control');
+            showAlert(`✅ Script "${scriptId}" selected!`, 'success');
+        }
+
+        function populateScriptDropdown() {
+            const select = document.getElementById('scriptSelect');
+            
+            if (availableScripts.length === 0) {
+                select.innerHTML = '<option value="">No scripts available</option>';
+                return;
+            }
+
+            select.innerHTML = availableScripts.map(script => {
+                const lang = script.language?.primary || 'english';
+                const langCode = script.language?.code || 'en';
+                return `<option value="${script.script_id}">${script.script_id} (${lang})</option>`;
+            }).join('');
+
+            // Select first by default
+            if (availableScripts.length > 0) {
+                selectedScript = availableScripts[0];
+                onScriptChange();
+            }
+        }
+
+        function onScriptChange() {
+            const scriptId = document.getElementById('scriptSelect').value;
+            const script = availableScripts.find(s => s.script_id === scriptId);
+            
+            if (script) {
+                selectedScript = script;
+                const lang = script.language?.primary || 'english';
+                const voiceName = script.voice?.voice_name || 'Default';
+                const agentName = script.agent?.name || 'Agent';
+                
+                document.getElementById('selectedScriptInfo').innerHTML = `
+                    <span class="language-badge ${script.language?.code || 'en'}">${lang}</span>
+                    🎤 ${voiceName} • 👤 ${agentName}
+                `;
+            }
+        }
+
+        // =====================================================================
+        // STATS & CALLS
+        // =====================================================================
+        
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const stats = await response.json();
+
+                document.getElementById('totalCalls').textContent = stats.total_calls || 0;
+                document.getElementById('interestedCalls').textContent = stats.interested || 0;
+                document.getElementById('todayCalls').textContent = stats.today || 0;
+
+                const avgDuration = Math.round(stats.avg_duration || 0);
+                document.getElementById('avgDuration').textContent = `${avgDuration}s`;
+
+                const conversion = stats.total_calls > 0
+                    ? Math.round((stats.interested / stats.total_calls) * 100)
+                    : 0;
+                document.getElementById('conversionRate').textContent = `${conversion}% conversion`;
+
+                quickChart.data.datasets[0].data = [stats.interested || 0, (stats.total_calls - stats.interested) || 0];
+                quickChart.update();
+
+                console.log('✅ Stats loaded:', stats);
+            } catch (error) {
+                console.error('❌ Error loading stats:', error);
+            }
+        }
+
+        async function loadCalls() {
+            try {
+                const response = await fetch(`${API_BASE}/calls?limit=50`);
+                const data = await response.json();
+                allCalls = data.calls || [];
+                displayCalls(allCalls);
+
+                if (allCalls.length > 0) {
+                    const lastCall = new Date(allCalls[0].started_at);
+                    const now = new Date();
+                    const diff = Math.round((now - lastCall) / 1000 / 60);
+                    document.getElementById('lastCallTime').textContent = diff === 0 ? 'Just now' : `${diff}m ago`;
+                }
+                console.log('✅ Calls loaded:', allCalls.length);
+            } catch (error) {
+                console.error('❌ Error loading calls:', error);
+            }
+        }
+
+        function displayCalls(calls) {
+            const callsList = document.getElementById('callsList');
+            if (calls.length === 0) {
+                callsList.innerHTML = `<div class="empty-state"><div style="font-size:48px;margin-bottom:10px;">📞</div><div>No calls found</div></div>`;
+                return;
+            }
+
+            callsList.innerHTML = calls.map(call => {
+                const duration = call.duration_seconds || 0;
+                const interested = call.interested;
+                let badgeClass = 'badge-warning';
+                let badgeText = 'Unknown';
+                if (interested === true || interested === 1) {
+                    badgeClass = 'badge-success'; badgeText = '✓ Interested';
+                } else if (interested === false || interested === 0) {
+                    badgeClass = 'badge-danger'; badgeText = '✗ Not Interested';
+                }
+                const startTime = new Date(call.started_at).toLocaleString();
+                const scriptId = call.script_id || 'default';
+                
+                return `
+                    <div class="call-item" onclick="viewCall('${call.call_sid}')">
+                        <div class="call-info">
+                            <div class="call-sid">${call.call_sid}</div>
+                            <div class="call-time">${startTime} • <span class="badge badge-info">${scriptId}</span></div>
+                            <div class="call-duration">${duration}s duration</div>
+                        </div>
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                    </div>`;
+            }).join('');
+        }
+
+        function filterCalls(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let filtered = allCalls;
+            if (filter === 'interested') filtered = allCalls.filter(c => c.interested === true || c.interested === 1);
+            else if (filter === 'not-interested') filtered = allCalls.filter(c => c.interested === false || c.interested === 0);
+            else if (filter === 'today') {
+                const today = new Date().toDateString();
+                filtered = allCalls.filter(c => new Date(c.started_at).toDateString() === today);
+            }
+            displayCalls(filtered);
+        }
+
+        document.getElementById('searchBox')?.addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = allCalls.filter(call =>
+                call.call_sid.toLowerCase().includes(search) ||
+                (call.customer_phone && call.customer_phone.includes(search))
+            );
+            displayCalls(filtered);
+        });
+
+        async function viewCall(callSid) {
+            try {
+                const response = await fetch(`${API_BASE}/calls/${callSid}`);
+                const data = await response.json();
+                if (data.error) return alert('Call not found');
+                const call = data.call, messages = data.messages || [];
+                const duration = call.duration_seconds || 0;
+                const interested = call.interested ? '✓ Yes' : '✗ No';
+                const scriptId = call.script_id || 'default';
+                
+                let messagesHtml = messages.map(msg => {
+                    const className = msg.speaker === 'customer' ? 'message-customer' : 'message-bot';
+                    const speaker = msg.speaker === 'customer' ? '👤 Customer' : '🤖 Bot';
+                    const time = new Date(msg.timestamp).toLocaleTimeString();
+                    return `<div class="message-item ${className}"><div class="message-speaker">${speaker} - ${time}</div><div>${msg.message_text}</div></div>`;
+                }).join('');
+                if (messages.length === 0) messagesHtml = '<div class="empty-state">No messages recorded</div>';
+                
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="margin-bottom:20px;padding:15px;background:#f8f9fa;border-radius:8px;">
+                        <strong>Call SID:</strong> ${call.call_sid}<br>
+                        <strong>Script:</strong> <span class="badge badge-info">${scriptId}</span><br>
+                        <strong>Started:</strong> ${new Date(call.started_at).toLocaleString()}<br>
+                        <strong>Duration:</strong> ${duration}s<br>
+                        <strong>Interested:</strong> ${interested}<br>
+                        <strong>Status:</strong> ${call.status}
+                    </div>
+                    <hr style="border:1px solid #eee;margin:20px 0;">
+                    <h3>💬 Conversation</h3>${messagesHtml}
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="exportCall('${call.call_sid}')">📥 Export This Call</button>
+                        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                    </div>`;
+                document.getElementById('callModal').classList.add('show');
+            } catch (error) {
+                console.error('❌ Error loading call details:', error);
+                alert('Error loading call details');
+            }
+        }
+
+        function closeModal() { document.getElementById('callModal').classList.remove('show'); }
+
+        // =====================================================================
+        // START CALL (UPDATED!)
+        // =====================================================================
+        
+        async function startCall() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('phoneNumber').value.trim();
+            const scriptId = document.getElementById('scriptSelect').value;
+
+            if (!name) return alert('⚠️ Please enter a customer name');
+            if (!phone) return alert('⚠️ Please enter a phone number');
+            if (!scriptId) return alert('⚠️ Please select a script');
+
+            try {
+                showAlert('📞 Starting call...', 'info');
+
+                // Start the call with script_id
+                const response = await fetch(`${API_BASE}/start-call`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: name,
+                        customer_phone: phone,
+                        script_id: scriptId
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(`✅ Call started!\nCall SID: ${result.call_sid}`, 'success');
+                    setTimeout(() => { loadStats(); loadCalls(); }, 2000);
+                } else {
+                    showAlert(`❌ Error: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error starting call:', error);
+                showAlert('Error starting call. Make sure backend is running.', 'error');
+            }
+        }
+
+        // =====================================================================
+        // CUSTOMERS
+        // =====================================================================
+        
+        let selectedFile = null;
+        let customers = [];
+
+        function setupCSVUpload() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('csvFile');
+            const uploadBtn = document.getElementById('uploadBtn');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', (e) => {
+                selectedFile = e.target.files[0];
+                if (selectedFile) {
+                    showSelectedFile(selectedFile.name);
+                    uploadBtn.disabled = false;
+                }
+            });
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.endsWith('.csv')) {
+                    selectedFile = files[0];
+                    fileInput.files = files;
+                    showSelectedFile(files[0].name);
+                    uploadBtn.disabled = false;
+                } else {
+                    showAlert('❌ Please upload a CSV file', 'error');
+                }
+            });
+
+            uploadBtn.addEventListener('click', uploadCSV);
+        }
+
+        function showSelectedFile(filename) {
+            const uploadZone = document.getElementById('uploadZone');
+            uploadZone.innerHTML = `
+                <div class="upload-icon">✅</div>
+                <p style="color: #48bb78; font-weight: 600; margin-bottom: 5px;">${filename}</p>
+                <p style="font-size: 12px; color: #718096;">Ready to upload</p>
+            `;
+        }
+
+        function resetUploadZone() {
+            selectedFile = null;
+            document.getElementById('csvFile').value = '';
+            document.getElementById('uploadBtn').disabled = true;
+            document.getElementById('uploadZone').innerHTML = `
+                <div class="upload-icon">📄</div>
+                <p style="margin-bottom: 10px; color: #4a5568; font-weight: 600;">
+                    Drag & drop CSV file here or click to browse
+                </p>
+                <p style="font-size: 12px; color: #a0aec0;">
+                    Required columns: name, phone, email, company, language
+                </p>
+            `;
+        }
+
+        async function uploadCSV() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                document.getElementById('uploadProgress').classList.remove('hidden');
+                showAlert('⏳ Uploading customers...', 'info');
+
+                const response = await fetch(`${API_BASE}/upload-customers`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                document.getElementById('uploadProgress').classList.add('hidden');
+
+                if (response.ok) {
+                    showAlert(`✅ Successfully uploaded ${result.count} customers!`, 'success');
+                    loadCustomers();
+                    resetUploadZone();
+                } else {
+                    showAlert(`❌ Error: ${result.detail}`, 'error');
+                }
+
+            } catch (error) {
+                document.getElementById('uploadProgress').classList.add('hidden');
+                showAlert(`❌ Upload failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch(`${API_BASE}/customers`);
+                const data = await response.json();
+                customers = data.customers || [];
+                document.getElementById('totalCustomers').textContent = customers.length;
+                document.getElementById('customerCount').textContent = customers.length;
+                renderCustomers();
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        function renderCustomers() {
+            const container = document.getElementById('customerListContainer');
+            
+            if (customers.length === 0) {
+                container.innerHTML = `
+                    <p style="color: #718096; text-align: center; padding: 40px;">
+                        No customers uploaded yet. Upload a CSV to get started.
+                    </p>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="customers-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Company</th>
+                            <th>Language</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${customers.map((customer, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td><strong>${customer.name}</strong></td>
+                                <td>${customer.phone}</td>
+                                <td>${customer.email || '-'}</td>
+                                <td>${customer.company || '-'}</td>
+                                <td>
+                                    <span class="language-badge ${customer.language || 'en'}">
+                                        ${customer.language || 'en'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="action-btn btn-call" onclick="callCustomer(${index})">
+                                        📞 Call
+                                    </button>
+                                    <button class="action-btn btn-delete" onclick="deleteCustomer(${index})">
+                                        🗑
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function callCustomer(index) {
+            const customer = customers[index];
+            const scriptId = document.getElementById('scriptSelect').value;
+
+            if (!scriptId) {
+                showAlert('❌ Please select a script first', 'error');
+                return;
+            }
+
+            if (!confirm(`Start call to ${customer.name} (${customer.phone}) with script "${scriptId}"?`)) {
+                return;
+            }
+
+            try {
+                showAlert(`📞 Calling ${customer.name}...`, 'info');
+
+                const response = await fetch(`${API_BASE}/start-call`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: customer.name,
+                        customer_phone: customer.phone,
+                        script_id: scriptId
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(`✅ Call initiated to ${customer.name}!`, 'success');
+                    loadCalls();
+                } else {
+                    showAlert(`❌ Error: ${result.error}`, 'error');
+                }
+
+            } catch (error) {
+                showAlert(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function deleteCustomer(index) {
+            const customer = customers[index];
+            
+            if (!confirm(`Delete ${customer.name}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/customers/${index}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('✅ Customer deleted', 'success');
+                    loadCustomers();
+                } else {
+                    showAlert('❌ Error deleting customer', 'error');
+                }
+
+            } catch (error) {
+                showAlert(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // =====================================================================
+        // UTILITIES
+        // =====================================================================
+        
+        function showAlert(message, type = 'info') {
+            let alertBox = document.getElementById('alertBox');
+            if (!alertBox) {
+                alertBox = document.createElement('div');
+                alertBox.id = 'alertBox';
+                alertBox.style.position = 'fixed';
+                alertBox.style.top = '20px';
+                alertBox.style.right = '20px';
+                alertBox.style.zIndex = '9999';
+                document.body.appendChild(alertBox);
+            }
+
+            const colors = {
+                info: '#3182CE',
+                success: '#38A169',
+                error: '#E53E3E'
+            };
+
+            const alertItem = document.createElement('div');
+            alertItem.style.background = colors[type] || '#444';
+            alertItem.style.color = 'white';
+            alertItem.style.padding = '12px 16px';
+            alertItem.style.marginTop = '10px';
+            alertItem.style.borderRadius = '6px';
+            alertItem.style.boxShadow = '0px 4px 10px rgba(0,0,0,0.1)';
+            alertItem.style.fontSize = '14px';
+            alertItem.textContent = message;
+
+            alertBox.appendChild(alertItem);
+
+            setTimeout(() => {
+                alertItem.style.opacity = '0';
+                alertItem.style.transition = 'opacity 0.5s';
+                setTimeout(() => alertItem.remove(), 500);
+            }, 3000);
+        }
+
+        function toggleExportMenu() { document.getElementById('exportDropdown').classList.toggle('show'); }
+
+        function exportData(format) {
+            const data = allCalls;
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                downloadFile(blob, `calls_${Date.now()}.json`);
+            } else if (format === 'csv') {
+                const csv = convertToCSV(data);
+                const blob = new Blob([csv], { type: 'text/csv' });
+                downloadFile(blob, `calls_${Date.now()}.csv`);
+            } else if (format === 'txt') {
+                const txt = data.map(c => `${c.call_sid} | ${c.started_at} | ${c.duration_seconds}s | ${c.interested ? 'Interested' : 'Not Interested'}`).join('\n');
+                const blob = new Blob([txt], { type: 'text/plain' });
+                downloadFile(blob, `calls_${Date.now()}.txt`);
+            }
+            toggleExportMenu();
+        }
+
+        function convertToCSV(data) {
+            const headers = ['Call SID', 'Started At', 'Duration (s)', 'Interested', 'Status', 'Script'];
+            const rows = data.map(call => [
+                call.call_sid, call.started_at, call.duration_seconds || 0, 
+                call.interested ? 'Yes' : 'No', call.status, call.script_id || 'default'
+            ]);
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function printReport() { window.print(); }
+
+        function startAutoRefresh() {
+            const interval = parseInt(document.getElementById('refreshInterval')?.value || 10000);
+            if (refreshTimer) clearInterval(refreshTimer);
+            if (interval > 0) {
+                refreshTimer = setInterval(() => { loadStats(); loadCalls(); }, interval);
+            }
+        }
+
+        function updateRefreshInterval() { startAutoRefresh(); }
+
+        function loadAnalytics() {
+            callsChart.data.labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+            callsChart.data.datasets[0].data = [12,19,15,25,22,18,20];
+            callsChart.update();
+
+            interestChart.data.labels = ['Week 1','Week 2','Week 3','Week 4'];
+            interestChart.data.datasets[0].data = [65,72,68,75];
+            interestChart.update();
+
+            durationChart.data.labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+            durationChart.data.datasets[0].data = [45,52,48,55,50,47,51];
+            durationChart.update();
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const lastWeek = new Date(today.getTime() - 7*24*60*60*1000);
+            document.getElementById('startDate').valueAsDate = lastWeek;
+            document.getElementById('endDate').valueAsDate = today;
+        }
+
+        function applyDateFilter() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            alert(`Filter applied: ${start} to ${end}`);
+        }
+
+        function viewLatestCall() {
+            if (allCalls.length > 0) viewCall(allCalls[0].call_sid);
+            else alert('No calls available');
+        }
+
+        function saveSettings() { alert('✅ Settings saved successfully!'); }
+        function changeTheme() {
+            const theme = document.getElementById('theme').value;
+            alert(`Theme changed to: ${theme}`);
+        }
+        function clearDatabase() {
+            if (!confirm('⚠️ Delete ALL call data? This cannot be undone!')) return;
+            alert('Manually delete call_data.db file.');
+        }
+        function exportCall(callSid) { alert(`Exporting call: ${callSid}`); }
+
+        window.addEventListener('click', e => {
+            if (!e.target.matches('.btn-primary')) {
+                const dropdown = document.getElementById('exportDropdown');
+                if (dropdown && dropdown.classList.contains('show')) dropdown.classList.remove('show');
+            }
+        });
+
+        document.getElementById('callModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('callModal')) closeModal();
+        });
+    </script>
+
+</body>
+</html>

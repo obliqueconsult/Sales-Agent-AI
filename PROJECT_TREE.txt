@@ -1,0 +1,65 @@
+ai-voice-agent/
+│
+├── 📄 README.md                    ← Start here!
+├── 📄 FIX_SUMMARY.md               ← What was fixed
+├── 📄 ARCHITECTURE.md              ← System design
+├── 📄 QUICK_REFERENCE.md           ← Quick commands
+│
+├── 🔧 CORE FILES
+│   ├── app.py                      ← FastAPI + Twilio WebSocket
+│   ├── call_session.py             ← Twilio I/O handler
+│   ├── local_simulator.py          ← Local testing (no Twilio)
+│   └── db.py                       ← Database models ✅ FIXED
+│
+├── 📁 services/                    ← Business Logic
+│   ├── __init__.py
+│   ├── call_processor.py           ← Core pipeline (STT→Agent→TTS)
+│   ├── conversation_agent.py       ← Bot conversation logic
+│   ├── script_manager.py           ← Load agent scripts
+│   ├── tts_service.py              ← Google TTS
+│   └── whisper_service.py          ← Whisper STT
+│
+├── 📁 utils/                       ← Utilities
+│   ├── __init__.py
+│   └── audio.py                    ← µ-law ↔ PCM16 conversion
+│
+├── 📁 scripts/                     ← Agent Configurations
+│   ├── banking_agent.json          ← Virtual card sales
+│   ├── insurance_campaign.json     ← (example - add your own)
+│   └── support_agent.json          ← (example - add your own)
+│
+└── 📁 recordings/                  ← Auto-created
+    ├── rec_*_customer.wav          ← Customer audio
+    └── rec_*_bot.wav               ← Bot audio
+
+───────────────────────────────────────────────────────────
+
+✅ FIXED ISSUES:
+1. Added CallScript model to db.py
+2. Created proper directory structure
+3. Fixed all import paths
+4. Added __init__.py files
+
+───────────────────────────────────────────────────────────
+
+🚀 QUICK START:
+
+1. Test locally (no Twilio):
+   python local_simulator.py
+
+2. Run with Twilio:
+   uvicorn app:app --reload
+
+───────────────────────────────────────────────────────────
+
+📚 DOCUMENTATION:
+- README.md           → Full guide
+- FIX_SUMMARY.md      → What changed
+- ARCHITECTURE.md     → System design
+- QUICK_REFERENCE.md  → Commands & tips
+
+───────────────────────────────────────────────────────────
+
+🎯 STATUS: ✅ ALL ISSUES FIXED - READY TO RUN!
+
+───────────────────────────────────────────────────────────

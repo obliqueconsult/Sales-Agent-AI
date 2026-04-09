@@ -1,0 +1,166 @@
+# app.py - FIXED VERSION
+"""
+FastAPI Twilio integration with proper turn-taking
+"""
+
+import os
+import json
+import asyncio
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
+from twilio.rest import Client
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from call_session import CallSession, SessionManager  # FIXED: was call_session_v2
+from services.call_processor import CallProcessor
+from services.conversation_agent import CallType
+from services.script_manager import ScriptManager
+from db import init_db
+
+init_db()
+
+app = FastAPI(title="Twilio Voice Bot")
+SESSIONS = SessionManager()
+SCRIPT_MANAGER = ScriptManager()
+
+@app.get("/health")
+def health():
+    return {"ok": True, "sessions": SESSIONS.count()}
+
+@app.post("/start-call")
+def start_call(script_id: str = "banking_agent"):
+    """Start outbound call"""
+    account_sid = os.environ["TWILIO_ACCOUNT_SID"]
+    auth_token = os.environ["TWILIO_AUTH_TOKEN"]
+    from_number = os.environ["TWILIO_PHONE_NUMBER"]
+    to_number = os.environ["TWILIO_TO_NUMBER"]
+    
+    script = SCRIPT_MANAGER.get_script(script_id) or SCRIPT_MANAGER.get_default_script()
+    
+    ngrok_url = os.environ['NGROK_URL']
+    ws_url = ngrok_url.replace('https://', 'wss://')
+    stream_url = f"{ws_url}/twilio-stream?script_id={script_id}"
+    
+    twiml = f"""
+    <Response>
+      <Connect>
+        <Stream url="{stream_url}" />
+      </Connect>
+      <Pause length="60"/>
+    </Response>
+    """
+    
+    try:
+        client = Client(account_sid, auth_token)
+        call = client.calls.create(
+            to=to_number,
+            from_=from_number,
+            twiml=twiml
+        )
+        return JSONResponse({
+            "success": True,
+            "call_sid": call.sid,
+            "script": script_id
+        })
+    except Exception as e:
+        return JSONResponse({
+            "success": False,
+            "error": str(e)
+        }, status_code=500)
+
+@app.websocket("/twilio-stream")
+async def twilio_stream(ws: WebSocket):
+    """Twilio Media Stream WebSocket"""
+    await ws.accept()
+    
+    session = None
+    script_id = "banking_agent"
+    
+    # Load script
+    script = SCRIPT_MANAGER.get_script(script_id) or SCRIPT_MANAGER.get_default_script()
+    
+    # Keepalive to prevent timeout
+    keepalive_running = True
+    
+    async def send_keepalive():
+        """Send periodic keepalive to Twilio"""
+        while keepalive_running:
+            try:
+                await asyncio.sleep(10)  # Every 10 seconds
+                if keepalive_running:
+                    await ws.send_text(json.dumps({"event": "keepalive"}))
+                    print(f"💓 Keepalive sent")
+            except Exception as e:
+                print(f"⚠️ Keepalive error: {e}")
+                break
+    
+    keepalive_task = asyncio.create_task(send_keepalive())
+    
+    try:
+        while True:
+            raw = await ws.receive_text()
+            data = json.loads(raw)
+            event = data.get("event")
+            
+            if event == "connected":
+                print("🔗 WebSocket connected")
+            
+            elif event == "start":
+                call_sid = data["start"]["callSid"]
+                stream_sid = data["start"]["streamSid"]
+                
+                print(f"📞 Call started: {call_sid}")
+                
+                # Create processor and session
+                processor = CallProcessor(CallType.OUTBOUND, script)
+                session = CallSession(ws, stream_sid, call_sid, processor)
+                SESSIONS.add(session)
+                
+                # Send opening message
+                opening = processor.agent.get_opening_message()
+                await session.send_opening(opening)
+                print(f"✅ Opening sent: {opening[:50]}...")
+                print(f"👂 Waiting for customer to speak...")
+            
+            elif event == "media" and session:
+                # Handle incoming audio
+                await session.handle_media(data["media"]["payload"])
+            
+            elif event == "stop":
+                if session:
+                    print(f"🛑 Call ended: {session.call_sid}")
+                    SESSIONS.remove(session.stream_sid)
+                    await session.close()
+                break
+    
+    except WebSocketDisconnect:
+        if session:
+            print(f"🔌 Disconnected: {session.call_sid}")
+            SESSIONS.remove(session.stream_sid)
+            await session.close()
+    
+    except Exception as e:
+        print(f"❌ Error: {e}")
+        import traceback
+        traceback.print_exc()
+        if session:
+            SESSIONS.remove(session.stream_sid)
+            await session.close()
+    
+    finally:
+        keepalive_running = False
+        keepalive_task.cancel()
+        try:
+            await keepalive_task
+        except asyncio.CancelledError:
+            pass
+        try:
+            await ws.close()
+        except:
+            pass
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000, reload=False)

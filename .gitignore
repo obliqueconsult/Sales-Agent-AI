@@ -1,0 +1,46 @@
+# Python
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Node / Next.js
+node_modules/
+
+# frontend/*
+# /frontend/
+# frontend/
+
+.next/
+*.log
+# Audio
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.aac
+# Archives
+*.zip
+*.tar.gz
+# DB
+*.sqlite3
+*.db
+# Misc
+.DS_Store
+.vscode/
+*.egg-info/
+# Coverage
+coverage/
+htmlcov/
+# Jupyter
+.ipynb_checkpoints/
+# # Environment
+# .env
+# # Static output (if you want)
+# static/*
+# Windows reserved device name
+nul
+**/nul
+
+.env

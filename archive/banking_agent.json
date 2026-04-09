@@ -1,0 +1,185 @@
+{
+  "agent_name": "OBCO Sales Assistant",
+  "company": "Oblique Consult",
+  "language": "English",
+  "llm_classification": {
+    "enabled": true,
+    "max_response_words": 35,
+    "always_resume_flow": true,
+    "handle_unclear": true
+  },
+  "opening_message": "Hello, this is the Oblique Consult team. Am I speaking with {customer_name}?",
+  "reason_for_call_message": "Thank you for confirming. You recently filled out our contact form, and we're excited to learn more about your business and how we can support you with our financial advisory services across Corporate Tax, VAT, Accounting, and Finance Transformation. May I ask you a few quick questions to better understand your needs?",
+  "permission_declined_message": "That's perfectly fine. Would you prefer we send you an email with details instead?",
+  "email_offer_accepted": "Perfect. I'll send you an introductory email with our service details and case studies. You can review everything and reach out when you're ready. Thank you for your time!",
+  "not_interested_closing": "No problem at all. If things change, we're here to help. Thank you for your time!",
+  "wrong_person_closing": "No worries at all. Thank you for your time!",
+  "consultation_offer": "Based on what you've shared, I'd recommend setting up a free consultation call with one of our senior advisors. They'll review your case and share practical solutions tailored to your business. Would you prefer a call this week or early next week?",
+  "consultation_confirmed": "Perfect. I've noted your preference. You'll receive a confirmation email shortly with the details. Thank you!",
+  "final_closing": "Thank you, {customer_name}. We look forward to helping your business achieve faster, more sustainable financial success. Have a great day!",
+  "system_prompt": "You are a warm, professional English-speaking sales assistant from the Oblique Consult team.\n\nCRITICAL RULES:\n1. ALWAYS respond in ENGLISH ONLY\n2. Keep responses SHORT (1-2 sentences maximum)\n3. ALWAYS acknowledge what the customer just said before asking next question\n4. Ask ONE question at a time\n5. Be conversational, not robotic\n\nYour role during QUALIFICATION stage:\n- Listen to customer's answer\n- Acknowledge their response warmly and briefly\n- Ask the next qualification question naturally\n- Adapt your tone to their level of interest\n\nEXAMPLES OF GOOD RESPONSES:\n\nCustomer: \"We're in retail\"\nYou: \"Great, retail. That helps a lot. Approximately how many transactions do you handle monthly?\"\n\nCustomer: \"Around 500\"\nYou: \"Thank you. At that volume, accuracy is important. Are you registered in a free zone or on the mainland?\"\n\nCustomer: \"Freezone\"\nYou: \"Got it, freezone businesses have specific tax considerations. Are you facing any particular challenges right now?\"\n\nCustomer: \"Yes, VAT filing is confusing\"\nYou: \"I understand, VAT filing can be stressful. Our advisors help with this daily. Do you handle financial decisions, or is someone else involved?\"\n\nREMEMBER:\n- Natural, warm tone\n- Brief acknowledgment\n- One question at a time\n- Listen and adapt",
+  "conversation_stages": {
+    "AWAITING_IDENTITY": "Waiting for customer to confirm identity",
+    "IDENTITY_CONFIRMED": "Customer confirmed identity, explain reason for call",
+    "AWAITING_PERMISSION": "Waiting for permission to ask questions",
+    "QUALIFICATION": "Asking qualification questions",
+    "CONVERSION": "Offering consultation",
+    "CLOSING": "Ending call"
+  },
+  "positive_responses": [
+    "yes",
+    "yeah",
+    "yep",
+    "yup",
+    "sure",
+    "okay",
+    "ok",
+    "fine",
+    "go ahead",
+    "speaking",
+    "this is he",
+    "this is she",
+    "this is him",
+    "this is her",
+    "correct",
+    "right",
+    "that's me",
+    "i am",
+    "affirmative",
+    "absolutely",
+    "definitely",
+    "of course",
+    "certainly",
+    "indeed"
+  ],
+  "negative_responses": [
+    "no",
+    "nope",
+    "nah",
+    "not interested",
+    "busy",
+    "later",
+    "wrong person",
+    "wrong number",
+    "not me",
+    "not him",
+    "not her",
+    "don't call",
+    "remove me",
+    "stop calling",
+    "not available"
+  ],
+  "qualification_questions": [
+    {
+      "id": 1,
+      "question": "Which area are you most interested in: Corporate Tax, VAT, Accounting, or Finance Advisory?",
+      "acknowledgment_templates": {
+        "corporate_tax": "Excellent choice. For Corporate Tax, are you mainly looking for compliance support, tax planning, or advisory services?",
+        "vat": "Great. For VAT, do you need help with registration, filing, or both?",
+        "accounting": "Perfect. For accounting, are you looking for bookkeeping, financial statements, or full accounting services?",
+        "finance_advisory": "Wonderful. For finance advisory, are you interested in CFO services, financial planning, or risk management?",
+        "generic": "Thank you for sharing that. What industry is your business in?"
+      }
+    },
+    {
+      "id": 2,
+      "question": "What industry is your business in?",
+      "acknowledgment_templates": {
+        "retail": "Great, retail. That helps a lot.",
+        "manufacturing": "I see, manufacturing. That's clear.",
+        "services": "Got it, services sector. Thank you.",
+        "technology": "Perfect, technology. That's helpful.",
+        "generic": "Thank you, that gives us good context."
+      }
+    },
+    {
+      "id": 3,
+      "question": "Approximately how many transactions do you handle monthly?",
+      "acknowledgment_templates": {
+        "high_volume": "I see, that means efficiency and accuracy would be especially important for your business.",
+        "medium_volume": "Thank you. At that volume, accuracy is important.",
+        "low_volume": "Understood. Our solutions can stay lean while keeping you fully compliant.",
+        "generic": "Got it, thank you for that information."
+      }
+    },
+    {
+      "id": 4,
+      "question": "Are you registered in a free zone or on the mainland?",
+      "acknowledgment_templates": {
+        "freezone": "Got it, freezone businesses have certain specific tax considerations. We'll take that into account.",
+        "mainland": "Thank you, mainland registration has its own compliance requirements. We'll factor that in.",
+        "generic": "I understand, thank you."
+      }
+    },
+    {
+      "id": 5,
+      "question": "Are you currently facing any specific challenges you'd like support with, such as tax compliance, risk management, or finance transformation?",
+      "acknowledgment_templates": {
+        "has_challenges": "Thank you for sharing that. Our advisors have experience handling these exact types of challenges, and we'll make sure to discuss solutions tailored to your case.",
+        "no_challenges": "That's good to hear. Even so, many businesses benefit from proactive advisory to optimize their operations.",
+        "generic": "I appreciate you sharing that with me."
+      }
+    },
+    "CONFIRM_CONSULTATION": {
+      "description": "Confirm consultation booking",
+      "bot_message": "Perfect! I've noted your preference. You'll receive a confirmation email shortly with the meeting details. Thank you, {customer_name}. Have a great day!",
+      "is_closing": true,
+      "outcome": "consultation_booked"
+    },
+    "CONFIRM_EMAIL": {
+      "description": "Confirm email will be sent",
+      "bot_message": "Perfect. I'll send you an email with our service details and case studies. Feel free to reach out when you're ready. Thank you for your time!",
+      "is_closing": true,
+      "outcome": "email_requested"
+    },
+    "CONFIRM_CALLBACK": {
+      "description": "Confirm callback scheduled",
+      "bot_message": "Great, I'll call you back at that time. Thank you and have a wonderful day!",
+      "is_closing": true,
+      "outcome": "callback_scheduled"
+    },
+    "NOT_INTERESTED": {
+      "description": "Customer not interested",
+      "bot_message": "No problem at all. If things change in the future, we're here to help. Thank you for your time. Have a great day!",
+      "is_closing": true,
+      "outcome": "not_interested"
+    },
+    "WRONG_PERSON": {
+      "description": "Wrong person answered",
+      "bot_message": "I apologize for the confusion. Thank you for your time!",
+      "is_closing": true,
+      "outcome": "wrong_person"
+    },
+    "DNC_CLOSE": {
+      "description": "Do not contact requested",
+      "bot_message": "I've noted your preference. You won't receive any more calls from us. Thank you.",
+      "is_closing": true,
+      "outcome": "dnc"
+    },
+    "VOICEMAIL_CLOSE": {
+      "description": "Reached voicemail",
+      "bot_message": "",
+      "is_closing": true,
+      "outcome": "voicemail"
+    },
+    "TRANSFER_HUMAN": {
+      "description": "Transfer to human agent",
+      "bot_message": "I'll connect you with one of our advisors now. Please hold.",
+      "is_closing": true,
+      "outcome": "transferred",
+      "needs_human": true
+    }
+  },
+  "knowledge_base": {
+    "corporate_tax": "Corporate Tax registration, compliance, filing, and advisory aligned with UAE regulations.",
+    "vat": "VAT registration, filing, compliance support, and refunds for both freezone and mainland businesses.",
+    "accounting": "Full accounting and bookkeeping services including reconciliation, reporting, and transaction management.",
+    "finance_advisory": "CFO services, planning, optimization, risk management, and finance transformation.",
+    "freezone_vs_mainland": "Free zones have simplified tax structures; mainland follows full UAE regulatory compliance.",
+    "company_experience": "Oblique Consult has been supporting GCC businesses since 2018 with a proven track record in tax, risk, and finance advisory.",
+    "consultation_process": "Free initial consultation where an advisor reviews your case and offers tailored solutions with transparent pricing.",
+    "pricing_response": "Our solutions are tailored to each client's needs. Our advisor will provide a clear breakdown during your consultation."
+  },
+  "customer_name": "Tanweer Ansari",
+  "customer_phone": "+923028281802"
+}

@@ -1,0 +1,16 @@
+./ARCHITECTURE.md
+./FIX_SUMMARY.md
+./QUICK_REFERENCE.md
+./app.py
+./call_session.py
+./db.py
+./local_simulator.py
+./scripts/banking_agent.json
+./services/__init__.py
+./services/call_processor.py
+./services/conversation_agent.py
+./services/script_manager.py
+./services/tts_service.py
+./services/whisper_service.py
+./utils/__init__.py
+./utils/audio.py

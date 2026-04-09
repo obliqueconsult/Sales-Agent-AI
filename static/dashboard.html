@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Voice Bot Dashboard Pro </title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+      <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+      <link rel="stylesheet" href="dashboard.css">
+   </head>
+   <body>
+      <script>
+         if (!localStorage.getItem("authToken")) {
+             window.location.href = "login.html";
+         }
+      </script>
+      <div class="container">
+         <!-- Header -->
+         <div class="header">
+            <div>
+               <h1>🤖 Voice Bot Dashboard Pro</h1>
+               <div class="tagline">AI-Powered Banking Assistant with Advanced summary</div>
+            </div>
+            <div class="status-badge">
+               <span class="status-indicator status-active"></span>
+               <span id="systemStatus">System Active</span>
+               <span class="live-indicator">
+                  <span style="animation: pulse 2s infinite;">●</span> LIVE
+               </span>
+            </div>
+            <button 
+               onclick="logout()" 
+               style="
+               padding:10px 20px;
+               border:none;
+               border-radius:8px;
+               background:#dc3545;
+               color:white;
+               cursor:pointer;
+               font-weight:bold;">
+            Logout
+            </button>
+            <script>
+               function logout() {
+                   localStorage.removeItem("authToken");
+                   window.location.href = "login.html";
+               }
+            </script>
+         </div>
+         <!-- Stats Grid -->
+         <div class="stats-grid">
+            <div class="stat-card">
+               <div class="label">Total Calls</div>
+               <div class="value" id="totalCalls">0</div>
+               <div class="trend up" id="totalTrend">↑ 12% vs yesterday</div>
+            </div>
+            <div class="stat-card">
+               <div class="label">Interested Customers</div>
+               <div class="value" id="interestedCalls">0</div>
+               <div class="trend" id="conversionRate">0% conversion</div>
+            </div>
+            <div class="stat-card">
+               <div class="label">Avg Duration</div>
+               <div class="value" id="avgDuration">0s</div>
+               <div class="trend up" id="durationTrend">↑ 5s vs avg</div>
+            </div>
+            <div class="stat-card">
+               <div class="label">Today's Calls</div>
+               <div class="value" id="todayCalls">0</div>
+               <div class="trend" id="todayTrend">Last: <span id="lastCallTime">N/A</span></div>
+            </div>
+            <div class="stat-card">
+               <!--- class="stat-box" -->
+               <div class="label">Total Customers</div>
+               <div class="value" id="totalCustomers">0</div>
+               <div class="trend" id="customersTrend">0% change</div>
+            </div>
+         </div>
+         <!-- Tabs -->
+         <div class="tabs">
+            <button class="tab active" onclick="switchTab('calls')">📞 Recent Calls</button>
+            <button class="tab" onclick="switchTab('summary')">📊 Calls Summary</button>
+            <button class="tab" onclick="switchTab('control')">🎛️ Upload Call Data</button>
+         </div>
+         <!-- Calls Tab -->
+         <div id="callsTab" class="tab-content active">
+            <div class="main-content">
+               <div class="card">
+                  <h2>📞 Call History</h2>
+                  <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search by Call SID, phone number...">
+                  <div class="filters">
+                     <button class="filter-btn active" onclick="filterCalls('all')">All</button>
+                     <button class="filter-btn" onclick="filterCalls('interested')">✓ Interested</button>
+                     <button class="filter-btn" onclick="filterCalls('not-interested')">✗ Not Interested</button>
+                     <button class="filter-btn" onclick="filterCalls('today')">📅 Today</button>
+                     <button class="btn btn-primary" onclick="exportAllCalls()">📄 Download All Call Summaries</button>
+                     <div id="pdfExportContainerAll" style="display:none;"></div>
+                  </div>
+                  <div class="action-buttons">
+                     <div class="export-menu">
+                        <button class="btn btn-primary" onclick="toggleExportMenu()">📥 Export</button>
+                        <div class="dropdown" id="exportDropdown">
+                           <div class="dropdown-item" onclick="exportData('json')">Export as JSON</div>
+                           <div class="dropdown-item" onclick="exportData('csv')">Export as CSV</div>
+                           <div class="dropdown-item" onclick="exportData('txt')">Export as TXT</div>
+                        </div>
+                     </div>
+                     <button class="btn btn-secondary" onclick="printReport()">🖨️ Print</button>
+                  </div>
+                  <div id="callsList"></div>
+               </div>
+               <div class="card">
+                  <h2>⚡ Quick Actions</h2>
+                  <div class="quick-actions">
+                     <button class="quick-action-btn" onclick="startCall()">
+                     📞<br>Start Call
+                     </button>
+                     <button class="quick-action-btn" onclick="loadStats()">
+                     🔄<br>Refresh Data
+                     </button>
+                     <button class="quick-action-btn" onclick="viewLatestCall()">
+                     👁️<br>Latest Call
+                     </button>
+                     <button class="quick-action-btn" onclick="showSettings()">
+                     ⚙️<br>Settings
+                     </button>
+                  </div>
+                  <h2 style="margin-top: 30px;">📊 Quick Stats</h2>
+                  <div class="chart-container">
+                     <canvas id="quickChart"></canvas>
+                  </div>
+               </div>
+            </div>
+         </div>
+         <!-- summary Tab -->
+         <div id="summaryTab" class="tab-content">
+            <div class="card">
+               <h2>📈 Performance summary</h2>
+               <div class="date-range-picker">
+                  <input type="date" id="startDate">
+                  <input type="date" id="endDate">
+                  <button class="btn btn-primary" onclick="applyDateFilter()">Apply</button>
+               </div>
+               <!-- 🔍 SUMMARY FILTERS -->
+               <div class="summary-filters" style="display:flex; gap:15px; margin-top:20px;">
+                  
+                  <!-- Filter by Status -->
+                  <select id="filterStatus" class="filter-dropdown">
+                     <option value="">Filter Status</option>
+                     <option value="completed">Completed</option>
+                     <option value="active">Active</option>
+                     <option value="failed">Failed</option>
+                     <option value="busy">Busy</option>
+                     <option value="no answer">No Answer</option>
+                  </select>
+
+                  <!-- Filter by Stage -->
+                  <select id="filterStage" class="filter-dropdown">
+                     <option value="">Filter Stage</option>
+                     <option value="AWAITING_IDENTITY">AWAITING_IDENTITY</option>
+                     <option value="IDENTITY_CONFIRMED">IDENTITY_CONFIRMED</option>
+                     <option value="AWAITING_PERMISSION">AWAITING_PERMISSION</option>
+                     <option value="QUALIFICATION">QUALIFICATION</option>
+                     <option value="CONVERSION">CONVERSION</option>
+                     <option value="CLOSING">CLOSING</option>
+                  </select>
+                  <!-- Filter by Customer -->
+                  <input type="text"
+                     id="filterCustomer"
+                     class="filter-dropdown"
+                     placeholder="Search Customer..."
+                     style="flex:1;" />
+               </div>
+               <!-- INSERTED CALL SUMMARY TABLE -->
+               <h3 style="margin-top:30px;">📋 Call Summary</h3>
+               <table class="summary-table summary-table-bordered" style="width:100%; border-collapse: collapse; margin-top:15px;">
+                  <thead>
+                     <tr>
+                           <th>S no.</th>
+                           <th>Customer Name</th>
+                           <th>Customer Phone</th>
+                           <th>Script ID</th>
+                           <th>Type</th>
+                           <th>Duration (s)</th>
+                           <th>Started At</th>
+                           <th>Ended At</th>
+                           <th>Status</th>
+                           <th>Stage</th>
+                           <th>Sentiment</th>
+                           <th>Accuracy</th>
+                           <th>Actions</th>
+                     </tr>
+                  </thead>
+                  <tbody id="summaryTableBody">
+                     <!-- Dynamic rows load here -->
+                  </tbody>
+               </table>
+               <div id="paginationControls" style="margin-top:15px; text-align:center;">
+                  <button id="prevPage" disabled>Previous</button>
+                  <span id="pageInfo" style="margin:0 10px;"></span>
+                  <button id="nextPage" disabled>Next</button>
+               </div>
+            </div>
+         </div>
+      </div>
+      </div>
+      <!-- Control Panel Tab -->
+      <div id="controlTab" class="tab-content">
+         <div class="card" style="grid-column: 1 / -1; margin-bottom: 25px; width: auto;">
+            
+            <div id="uploadProgress" class="hidden" style="margin-top: 15px; display: none;">
+               <p style="font-size: 14px; color: #4a5568; margin-bottom: 5px;">Uploading...</p>
+               <div class="progress-bar" style="background-color: #e2e8f0; border-radius: 4px; overflow: hidden; height: 10px;">
+                  <div class="progress-fill" id="progressFill" style="width: 0%; background-color: #48bb78; height: 100%; transition: width 0.4s ease;"></div>
+               </div>
+            </div>
+            <div style="justify-content: space-between; display: flex;">
+            <h2>
+               👥 Customer List 
+               <span class="customer-count" id="customerCount">0</span>
+            </h2>
+            <div style="justify-content: space-between;">
+               <button id="uploadBtn" title="Upload CSV" 
+                  style="background:none; border:none; font-size:32px; cursor:pointer; color:#48bb78; margin-right: 16px;">
+                  <input type="file" id="csvFile" accept=".csv" style="display:none;">
+                  <!-- <i class="fa-regular fa-file-lines"></i> -->
+                  <i class="fa-solid fa-download fa-flip-vertical" title="Upload Customer CSV"></i>
+               </button>
+               <!-- Download Icon (replaces the old link) -->
+               <a href="/download-template" download title="Download CSV Template" style="color: #4299e1; font-size: 30px; text-decoration: none; transition: color 0.2s; margin-right: 15px;" onmouseover="this.style.color='#3182ce'" onmouseout="this.style.color='#4299e1'">
+                  <i class="fa-solid fa-download" title="Download CSV Template"></i>
+               </a>
+            </div>
+         </div>
+            <div id="customerListContainer" style="max-height: 1000px; overflow-y: auto;">
+               <p style="color: #718096; text-align: center; padding: 40px;">
+                  No customers uploaded yet. Upload a CSV to get started.
+               </p>
+            </div>
+         </div>
+         <div class="card">
+         <h2>🎛️ Control Panel</h2>
+         <div class="control-panel">
+            <!-- Customer Name -->
+            <div class="input-group">
+               <label for="customerName">Customer Name</label>
+               <input type="text" id="customerName" placeholder="Enter customer name">
+            </div>
+            <!-- Phone Number -->
+            <div class="input-group">
+               <label for="phoneNumber">Phone Number</label>
+               <input type="tel" id="phoneNumber" placeholder="+92 300 1234567" value="+923242443718">
+            </div>
+            <!-- Script Selection -->
+            <div class="input-group">
+               <label for="scriptSelect">Select Script</label>
+               <select id="scriptSelect">
+                  <option value="banking_agent">Banking Agent</option>
+               </select>
+            </div>
+            <!-- Custom Opening Message -->
+            <div class="input-group">
+               <label for="customMessage">Custom Opening Message (Optional)</label>
+               <textarea id="customMessage" placeholder="Override default opening message..."></textarea>
+            </div>
+            <button class="btn btn-success" onclick="startCall()" style="font-size: 18px; padding: 15px;">
+            📞 Start Call Now
+            </button>
+            <hr style="border: 1px solid #eee; margin: 20px 0;">
+            <!-- <button class="btn btn-primary" onclick="testTTS()">🔊 Test TTS</button>
+               <button class="btn btn-secondary" onclick="testWhisper()">🎤 Test Whisper</button> -->
+            <button class="btn btn-danger" onclick="clearDatabase()">🗑️ Clear All Data</button>
+         </div>
+         </div>
+      </div>
+      </div>
+      <!-- Call Details Modal -->
+      <div id="callModal" class="modal">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h2>📋 Call Details</h2>
+               <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalContent"></div>
+         </div>
+      </div>
+      <div id="pdfExportContainer"
+      style="position:fixed; top:-9999px; left:-9999px; width:1000px;"></div>
+      <script src="dashboard.js" defer></script>
+   </body>
+</html>
